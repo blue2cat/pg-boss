@@ -1,5 +1,4 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import type { ComponentProps, ReactElement } from 'react'
 import { useRender, mergeProps } from '@base-ui/react'
 import { cn } from '~/lib/utils'
 
@@ -34,17 +33,13 @@ const buttonVariants = cva(
   }
 )
 
-export interface ButtonProps
-  extends ComponentProps<'button'>,
-    VariantProps<typeof buttonVariants> {
-  render?: ReactElement
-}
+export interface ButtonProps extends useRender.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {}
 
 function Button ({ className, variant, size, render, ref, ...props }: ButtonProps) {
   return useRender({
     defaultTagName: 'button',
     render,
-    props: mergeProps(
+    props: mergeProps<'button'>(
       {
         className: cn(buttonVariants({ variant, size, className })),
       },
