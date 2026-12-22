@@ -1,0 +1,60 @@
+import type * as types from './types.ts';
+interface WorkerOptions<T> {
+    id: string;
+    workId: string;
+    name: string;
+    options: types.WorkOptions;
+    resolveInterval: (lastFetchCount: number) => number;
+    getNextDeferredDelay?: () => Promise<number | null>;
+    fetch: () => Promise<types.Job<T>[]>;
+    onFetch: (jobs: types.Job<T>[]) => Promise<void>;
+    onError: (err: any) => void;
+    clock: types.Clock;
+}
+declare class Worker<T = unknown> {
+    readonly id: string;
+    readonly workId: string;
+    readonly name: string;
+    readonly options: types.WorkOptions;
+    readonly fetch: () => Promise<types.Job<T>[]>;
+    readonly onFetch: (jobs: types.Job<T>[]) => Promise<void>;
+    readonly onError: (err: any) => void;
+    readonly resolveInterval: (lastFetchCount: number) => number;
+    readonly getNextDeferredDelay?: () => Promise<number | null>;
+    readonly clock: types.Clock;
+    jobs: types.Job<T>[];
+    createdOn: number;
+    state: types.WorkerState;
+    lastFetchedOn: number | null;
+    lastJobStartedOn: number | null;
+    lastJobEndedOn: number | null;
+    lastJobDuration: number | null;
+    lastError: any;
+    lastErrorOn: number | null;
+    stopping: boolean;
+    stopped: boolean;
+    abortController: AbortController | null;
+    aborted: boolean;
+    abandonedHandler: Promise<unknown> | null;
+    graceExpired: boolean;
+    private readonly stopController;
+    private loopDelayPromise;
+    private deferredTimer;
+    private deferredDueAt;
+    private beenNotified;
+    private runPromise;
+    constructor({ id, workId, name, options, resolveInterval, getNextDeferredDelay, fetch, onFetch, onError, clock }: WorkerOptions<T>);
+    start(): void;
+    private run;
+    private reportError;
+    private clearDeferredTimer;
+    private scheduleDeferredWakeup;
+    notifyDeferred(delayMs: number): void;
+    notify(): void;
+    stop(): Promise<void>;
+    get stopSignal(): AbortSignal;
+    abort(): void;
+    toWipData(): types.WipData;
+}
+export default Worker;
+//# sourceMappingURL=worker.d.ts.map
